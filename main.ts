@@ -1,8 +1,8 @@
-// The Coco Mademoiselle Copycat Perfume Recipe Contest.
-// One short DIY recipe, inspired by the public notes -- sparkling
-// citrus and orange blossom over rose-jasmine, on a patchouli,
-// white musk and vanilla base. Original proportions, measurable
-// in grams, with maceration, dilution and safety steps.
+// Sparkling Lychee Rose: a beginner DIY perfume inspired by the
+// public Coco Mademoiselle notes, with my own proportions. The
+// twist is lychee used as a bridge between the sparkling citrus
+// top and the rose heart, over a light, clean patchouli base.
+// One afternoon of mixing, an overnight rest, no long maceration.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -12,55 +12,62 @@ interface Material {
   layer: "top" | "heart" | "base";
 }
 
-// Concentrate formula, 10.00 g total. Citrus leads but is dosed
-// under IFRA-style restraint; patchouli and musks carry the drydown
-// that makes this scent recognisable hours later.
+// Scent oils, 3.0g total, in the brief's exact layers. Citrus and
+// patchouli/vetiver are essential oils; the floral, fruit, vanilla
+// and musk notes are easy-to-find fragrance oils.
 const formula: Material[] = [
-  { name: "bergamot oil (FCF)", grams: 1.4, layer: "top" },
-  { name: "sweet orange oil", grams: 1.0, layer: "top" },
-  { name: "mandarin oil", grams: 0.5, layer: "top" },
-  { name: "orange blossom absolute 10% in DPG", grams: 0.6, layer: "top" },
-  { name: "rose absolute 10% in DPG", grams: 0.9, layer: "heart" },
-  { name: "jasmine absolute 10% in DPG", grams: 0.8, layer: "heart" },
-  { name: "ylang ylang oil", grams: 0.3, layer: "heart" },
-  { name: "mimosa absolute 10% in DPG", grams: 0.3, layer: "heart" },
-  { name: "patchouli oil (light)", grams: 1.2, layer: "base" },
-  { name: "white musk accord (galaxolide/ethylene brassylate 50/50)", grams: 1.4, layer: "base" },
-  { name: "vanilla absolute 10% in DPG", grams: 0.5, layer: "base" },
-  { name: "vetiver oil", grams: 0.3, layer: "base" },
-  { name: "tonka absolute 10% in DPG", grams: 0.4, layer: "base" },
-  { name: "opoponax resinoid 10% in DPG", grams: 0.4, layer: "base" },
+  { name: "Sicilian orange oil", grams: 0.6, layer: "top" },
+  { name: "bergamot oil", grams: 0.5, layer: "top" },
+  { name: "May rose", grams: 0.4, layer: "heart" },
+  { name: "jasmine", grams: 0.3, layer: "heart" },
+  { name: "lychee", grams: 0.3, layer: "heart" },
+  { name: "patchouli oil", grams: 0.3, layer: "base" },
+  { name: "vetiver oil", grams: 0.1, layer: "base" },
+  { name: "vanilla", grams: 0.2, layer: "base" },
+  { name: "white musk", grams: 0.3, layer: "base" },
 ];
 
-const total = formula.reduce((a, m) => a + m.grams, 0);
-if (Math.abs(total - 10) > 0.001) throw new Error(`formula sums to ${total}g`);
+const scentGrams = formula.reduce((a, m) => a + m.grams, 0);
+const alcoholGrams = 17;
+const totalGrams = scentGrams + alcoholGrams;
+if (Math.abs(scentGrams - 3) > 0.001) throw new Error(`scent oils sum to ${scentGrams}g`);
+if (Math.abs(scentGrams / totalGrams - 0.15) > 0.001) throw new Error("not 15% scent");
 
-function layerText(layer: Material["layer"]): string {
-  return formula
-    .filter((m) => m.layer === layer)
-    .map((m) => `${m.name} ${m.grams.toFixed(2)}g`)
-    .join(", ");
+function grams(name: string): string {
+  const m = formula.find((x) => x.name === name);
+  if (!m) throw new Error(`unknown material ${name}`);
+  return `${m.grams.toFixed(1)}g`;
 }
 
 const recipe = [
-  "Coco-style citrus-rose perfume (inspired by, not the original).",
-  `Concentrate 10g — Top: ${layerText("top")}.`,
-  `Heart: ${layerText("heart")}.`,
-  `Base: ${layerText("base")}.`,
-  "Mix base, then heart, then top in a glass vial; swirl, seal, macerate 14 days dark, shaking daily.",
-  "Dilute 1.8g concentrate into 8.2g perfumer's alcohol (18% parfum, 10ml); rest 7 more days, chill 2h, filter if cloudy.",
-  "Safety: patch-test 24h, keep alcohol from flame/heat, ventilate while mixing, store dark and cool, stop if irritation.",
+  "Sparkling Lychee Rose, inspired by Coco Mademoiselle (my own blend).",
+  "Need: kitchen scale, 30ml glass spray bottle, dropper; zero the scale each time.",
+  `1) In the bottle, base: patchouli oil ${grams("patchouli oil")}, vetiver oil ${grams("vetiver oil")}, vanilla ${grams("vanilla")} and white musk ${grams("white musk")} fragrance oils. Swirl.`,
+  `2) Heart: May rose ${grams("May rose")}, jasmine ${grams("jasmine")}, lychee ${grams("lychee")} fragrance oils. Swirl; lychee bridges rose to citrus.`,
+  `3) Top last for sparkle: Sicilian orange oil ${grams("Sicilian orange oil")}, bergamot oil ${grams("bergamot oil")}.`,
+  `4) Add perfumer's alcohol ${alcoholGrams}g (20g total, 15% scent). Cap, shake 1 minute, rest overnight in the dark. No long maceration.`,
+  "5) Next day, shake and test on paper: bright orange, then rosy lychee, then clean patchouli-musk; light patchouli keeps it clean, not earthy.",
+  "Safety: patch-test first; keep alcohol from flames; stop if irritated.",
 ].join("\n");
 
-// Gate self-check: one short recipe text, well under 1,000 chars,
-// with proportions, maceration, dilution and safety all present.
-if (recipe.length < 1 || recipe.length > 1000) {
-  throw new Error(`recipe is ${recipe.length} chars`);
+// Gate self-check: /output/entry.txt must be 1-800 characters.
+// Count the file content exactly, trailing newline included.
+const fileText = recipe + "\n";
+if (fileText.length < 1 || fileText.length > 800) {
+  throw new Error(`entry.txt is ${fileText.length} chars, gate is 1-800`);
 }
-for (const beat of ["Top:", "Heart:", "Base:", "macerate 14 days", "18% parfum", "patch-test"]) {
-  if (!recipe.includes(beat)) throw new Error(`missing ${beat}`);
+for (const note of [
+  "Sicilian orange", "bergamot", "May rose", "jasmine", "lychee",
+  "patchouli", "vetiver", "vanilla", "white musk",
+  "overnight", "patch-test",
+]) {
+  if (!recipe.includes(note)) throw new Error(`missing ${note}`);
+}
+for (const wrong of ["orange blossom", "mandarin", "ylang", "mimosa", "tonka", "opoponax", "14 days"]) {
+  if (recipe.toLowerCase().includes(wrong)) throw new Error(`wrong note present: ${wrong}`);
 }
 
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", recipe + "\n", "utf8");
+writeFileSync("/output/entry.txt", fileText, "utf8");
 console.log(recipe);
+console.error(`chars: recipe=${recipe.length} file=${fileText.length}`);
